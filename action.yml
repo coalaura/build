@@ -197,7 +197,7 @@ runs:
         echo "external=true" >> "$GITHUB_OUTPUT"
 
     - name: Cache Go modules
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: ${{ runner.temp }}/coalaura-build/go-mod
         key: coalaura-build-mod-${{ runner.os }}-${{ hashFiles('**/go.mod', '**/go.sum') }}
@@ -206,7 +206,7 @@ runs:
 
     - name: Cache Go build
       if: steps.go-cache.outputs.external != 'true'
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: ${{ runner.temp }}/coalaura-build/go-build
         key: coalaura-build-go-${{ runner.os }}-${{ steps.builder.outputs.cache-id }}-${{ hashFiles('**/go.mod', '**/go.sum') }}
