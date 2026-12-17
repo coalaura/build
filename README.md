@@ -61,13 +61,15 @@ The output directory is created automatically when `output` is set. The resolved
 | Input          | Default         | Description                                                   |
 | -------------- | --------------- | ------------------------------------------------------------- |
 | `version`      | `latest`        | Builder version to use                                        |
-| `os`           | Builder default | `linux`, `windows` or `darwin`                                |
-| `arch`         | Builder default | Go target architecture, such as `amd64` or `arm64`            |
+| `os`           | `linux`         | `linux`, `windows` or `darwin`                                |
+| `arch`         | `amd64`         | Go target architecture, such as `amd64` or `arm64`            |
 | `pace`         | `false`         | Compile with `pace` instead of `go`; requires Builder v0.5.1+ |
 | `cgo`          | `false`         | Enable CGO                                                    |
 | `link`         | `static`        | `static` or `dynamic`; dynamic requires CGO                   |
 | `libc`         | `auto`          | `auto`, `musl`, or `gnu`; explicit choices require Linux and CGO |
-| `optimization` | `optimize`      | `optimize` or `compatible`                                    |
+| `optimization` | `optimize`      | CPU targeting mode: `optimize`, `compatible` or `native`      |
+| `cpu`          |                 | Explicit CPU level overriding `optimize` or `compatible`      |
+| `aggressive`   | `false`         | Enable extra Linux CGO optimizations including ThinLTO        |
 | `minify`       | `false`         | Compress the result with UPX                                  |
 | `generate`     | `true`          | Run `go generate ./...`                                       |
 | `gui`          | `false`         | Use the Windows GUI subsystem for Go builds                   |
@@ -80,6 +82,14 @@ The output directory is created automatically when `output` is set. The resolved
 | `arguments`    |                 | Arguments passed after `--`, one argument per line            |
 
 Signing is intentionally not exposed. Use `coalaura/sign` separately when signing is required.
+
+### CPU targeting
+
+`optimize` targets amd64 v3 or arm64 v8.1. Use `compatible` for amd64 v1 or arm64 v8.0, or set `cpu` to a specific level: `v1`-`v4` on amd64, `v8.0`-`v8.9` or `v9.0`-`v9.5` on arm64.
+
+`optimization: native` detects the CPU visible to the Builder container. It requires a matching Linux target and cannot be combined with `cpu`. Prefer a fixed level for releases since runner CPUs can vary.
+
+`aggressive: true` works independently of CPU selection. It enables ThinLTO and other optimizations for externally linked Linux amd64/arm64 CGO executables with musl or dynamic glibc. Builder reports `aggr` when active and `aggr-off` when unavailable.
 
 ### PACE
 

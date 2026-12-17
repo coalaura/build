@@ -44,9 +44,18 @@ inputs:
     default: auto
 
   optimization:
-    description: Build mode (optimize or compatible)
+    description: CPU targeting mode (optimize, compatible or native)
     required: false
     default: optimize
+
+  cpu:
+    description: Target CPU level overriding optimize or compatible (e.g. v2 on amd64 or v8.2 on arm64)
+    required: false
+
+  aggressive:
+    description: Enable extra Linux CGO optimizations including ThinLTO
+    required: false
+    default: "false"
 
   minify:
     description: Minify and compress the resulting binary
@@ -121,6 +130,8 @@ runs:
         INPUT_LINK: ${{ inputs.link }}
         INPUT_LIBC: ${{ inputs.libc }}
         INPUT_OPTIMIZATION: ${{ inputs.optimization }}
+        INPUT_CPU: ${{ inputs.cpu }}
+        INPUT_AGGRESSIVE: ${{ inputs.aggressive }}
         INPUT_PRE: ${{ inputs.pre }}
       run: |
         set -euo pipefail
@@ -161,6 +172,8 @@ runs:
             "$INPUT_LINK" \
             "$INPUT_LIBC" \
             "$INPUT_OPTIMIZATION" \
+            "$INPUT_CPU" \
+            "$INPUT_AGGRESSIVE" \
             "$pre_hash" |
             sha256sum |
             cut -c1-20
@@ -227,6 +240,8 @@ runs:
         INPUT_LINK: ${{ inputs.link }}
         INPUT_LIBC: ${{ inputs.libc }}
         INPUT_OPTIMIZATION: ${{ inputs.optimization }}
+        INPUT_CPU: ${{ inputs.cpu }}
+        INPUT_AGGRESSIVE: ${{ inputs.aggressive }}
         INPUT_MINIFY: ${{ inputs.minify }}
         INPUT_GENERATE: ${{ inputs.generate }}
         INPUT_GUI: ${{ inputs.gui }}

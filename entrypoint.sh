@@ -120,6 +120,7 @@ forward_environment_variable() {
 
 validate_bool "pace" "$INPUT_PACE"
 validate_bool "cgo" "$INPUT_CGO"
+validate_bool "aggressive" "$INPUT_AGGRESSIVE"
 validate_bool "minify" "$INPUT_MINIFY"
 validate_bool "generate" "$INPUT_GENERATE"
 validate_bool "gui" "$INPUT_GUI"
@@ -157,8 +158,17 @@ esac
 case "$INPUT_OPTIMIZATION" in
     optimize|compatible)
         ;;
+    native)
+        if [[ -n "$INPUT_CPU" ]]; then
+            error "optimization: native cannot be combined with cpu"
+        fi
+
+        if [[ "$INPUT_OS" != "linux" ]]; then
+            error "optimization: native requires os: linux and the Builder container's architecture"
+        fi
+        ;;
     *)
-        error "optimization must be optimize or compatible"
+        error "optimization must be optimize, compatible or native"
         ;;
 esac
 
@@ -215,14 +225,15 @@ case "$INPUT_LIBC" in
         ;;
 esac
 
-case "$INPUT_OPTIMIZATION" in
-    optimize)
-        arguments+=(--optimize)
-        ;;
-    compatible)
-        arguments+=(--compatible)
-        ;;
-esac
+arguments+=("--$INPUT_OPTIMIZATION")
+
+if [[ -n "$INPUT_CPU" ]]; then
+    arguments+=(--cpu "$INPUT_CPU")
+fi
+
+if [[ "$INPUT_AGGRESSIVE" == "true" ]]; then
+    arguments+=(--aggressive)
+fi
 
 if [[ "$INPUT_MINIFY" == "true" ]]; then
     arguments+=(--minify)
